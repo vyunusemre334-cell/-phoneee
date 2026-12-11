@@ -1,0 +1,36 @@
+name: Build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zipleri ac
+        run: |
+          mkdir proj
+          for z in *.zip; do
+            n="$(basename "$z" .zip)"
+            mkdir -p "proj/$n"
+            unzip -q "$z" -d "proj/$n"
+          done
+          ls proj
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14
+      - name: Hepsini derle
+        run: |
+          for d in proj/*/; do
+            echo "=== $d"
+            gradle -p "$d" jar --no-daemon
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BoxMining-Eklentiler
+          path: proj/*/build/libs/*.jar
+          if-no-files-found: error
